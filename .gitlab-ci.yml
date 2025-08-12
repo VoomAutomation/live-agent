@@ -31,13 +31,13 @@ release_tag:
   stage: release
   image: oven/bun:${BUN_VERSION}
   script:
-    - apt-get update && apt-get install -y curl
-    - bun pm pack --filename dist-package.tgz
-    - |
-      filename="dist-package.tgz"
-      curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-        --upload-file "$filename" \
-        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/my_package/${CI_COMMIT_TAG}/$filename"
+    - apt-get update && apt-get install -y npm
+    - echo "//gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" > .npmrc
+    - bun install --frozen-lockfile
+    - bun run build
+    - cp package.json dist/
+    - cd dist
+    - npm publish --registry "https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/"
   dependencies:
     - build_package
   only:
