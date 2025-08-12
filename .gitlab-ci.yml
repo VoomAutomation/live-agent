@@ -38,7 +38,7 @@ release_tag:
     - cd repo
     - mkdir -p dist
     - cp -r ../dist/* dist/
-    - git add dist
+    - git add -f dist
     - git commit -m "Add built dist for ${CI_COMMIT_TAG}" || echo "No changes"
     - git push origin HEAD:${CI_COMMIT_TAG}
   dependencies:
