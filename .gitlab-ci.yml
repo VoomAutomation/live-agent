@@ -5,6 +5,7 @@ stages:
 variables:
   BUN_VERSION: "1.2.18"
   NODE_ENV: "production"
+  RELEASE_BRANCH: "release"
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -27,19 +28,49 @@ build:
 
 push_dist:
   stage: release
+  image: alpine:3.20
+  needs:
+    - job: build
+      artifacts: true
+  only:
+    - main
   before_script:
-    - echo "Checking for version bump..."
-    - CURRENT_VERSION=$(cat package.json | grep -oP '"version":\s*"\K[^"]+')
-    - PREVIOUS_VERSION=$(git show HEAD~1:package.json | grep -oP '"version":\s*"\K[^"]+' || echo "none")
-    - echo "Current version:\ $CURRENT_VERSION"
-    - echo "Previous version:\ $PREVIOUS_VERSION"
-    - if [ "$CURRENT_VERSION" = "$PREVIOUS_VERSION" ]; then echo "No version bump detected. Skipping dist push."; exit 0; fi
+    - apk add --no-cache git jq
+    - set -euo pipefail
+    - export RELEASE_BRANCH="${RELEASE_BRANCH:-dist}"
+    - |
+      echo "Using release branch: $RELEASE_BRANCH"
+      echo "Checking for version bump..."
+      CURRENT_VERSION="$(jq -r .version package.json)"
+      PREVIOUS_VERSION="$(git show HEAD~1:package.json 2>/dev/null | jq -r .version || echo none)"
+      echo "Current version: $CURRENT_VERSION"
+      echo "Previous version: $PREVIOUS_VERSION"
+    - if [ "$CURRENT_VERSION" = "$PREVIOUS_VERSION" ]; then
+        echo "No version bump detected. Skipping dist push.";
+        exit 0;
+      fi
   script:
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
-    - git add -f dist
-    - 'git commit -m "chore(ci): release version ${CURRENT_VERSION}"'
-    - git tag -a "v$CURRENT_VERSION" -m "Release version $CURRENT_VERSION"
-    - git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" HEAD:main --follow-tags
-  only:
-    - main
+
+    # Build a fresh repo from dist/ and push it as the release branch
+    - TMP_DIR="$(mktemp -d)"
+    - cp -a dist/. "$TMP_DIR/"
+    - cd "$TMP_DIR"
+    - git init
+    - git checkout -b "$RELEASE_BRANCH"
+    - git add -A
+    - |
+      git commit -m "ci(release): v$CURRENT_VERSION (from ${CI_COMMIT_SHORT_SHA})"
+      git remote add origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      git push -f origin "$RELEASE_BRANCH"
+
+    # Optional: create/push tag on main if it doesn't exist yet
+    - cd "$CI_PROJECT_DIR"
+    - git fetch origin --tags
+    - if git tag -l | grep -qx "v$CURRENT_VERSION"; then
+        echo "Tag v$CURRENT_VERSION already exists, skipping.";
+      else
+        git tag -a "v$CURRENT_VERSION" -m "Release version $CURRENT_VERSION";
+        git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "v$CURRENT_VERSION";
+      fi
