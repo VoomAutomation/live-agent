@@ -97,17 +97,17 @@ export function LiveChatAgent({
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: ignore
-  useEffect(() => {
-    if (!isConnected && micState !== "off") {
-      console.log("[EFFECT]: Disconnected - stopping mic");
-      stopMic();
-    }
-    
-    if (mode !== "audio" && micState !== "off") {
-      console.log("[EFFECT]: Mode changed to text - stopping mic");
-      stopMic();
-    }
-  }, [isConnected, mode]);
+  // useEffect(() => {
+  //   if (!isConnected && micState !== "off") {
+  //     console.log("[EFFECT]: Disconnected - stopping mic");
+  //     stopMic();
+  //   }
+  //   
+  //   if (mode !== "audio" && micState !== "off") {
+  //     console.log("[EFFECT]: Mode changed to text - stopping mic");
+  //     stopMic();
+  //   }
+  // }, [isConnected, mode]);
 
   const handleToggleMode = () => {
     setMode((prev) => (prev === "audio" ? "text" : "audio"));

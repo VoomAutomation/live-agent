@@ -1,7 +1,7 @@
 {
   "name": "live-agent",
   "private": true,
-  "version": "0.0.1a",
+  "version": "0.0.1b",
   "type": "module",
   "main": "dist/live-agent.js",
   "types": "dist/types/index.d.ts",
