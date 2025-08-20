@@ -32,8 +32,8 @@ push_dist:
     - echo "Checking for version bump..."
     - CURRENT_VERSION=$(cat package.json | grep -oP '"version":\s*"\K[^"]+')
     - PREVIOUS_VERSION=$(git show HEAD~1:package.json | grep -oP '"version":\s*"\K[^"]+' || echo "none")
-    - echo "Current version: $CURRENT_VERSION"
-    - echo "Previous version: $PREVIOUS_VERSION"
+    - echo "Current version:\ $CURRENT_VERSION"
+    - echo "Previous version:\ $PREVIOUS_VERSION"
     - if [ "$CURRENT_VERSION" = "$PREVIOUS_VERSION" ]; then echo "No version bump detected. Skipping dist push."; exit 0; fi
   script:
     - git config --global user.email "ci@gitlab.com"
