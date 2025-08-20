@@ -65,12 +65,11 @@ push_dist:
       git remote add origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
       git push -f origin "$RELEASE_BRANCH"
 
-    # Optional: create/push tag on main if it doesn't exist yet
-    - cd "$CI_PROJECT_DIR"
+    # Create/push tag on the release branch only
     - git fetch origin --tags
     - if git tag -l | grep -qx "v$CURRENT_VERSION"; then
         echo "Tag v$CURRENT_VERSION already exists, skipping.";
       else
         git tag -a "v$CURRENT_VERSION" -m "Release version $CURRENT_VERSION";
-        git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "v$CURRENT_VERSION";
+        git push origin "v$CURRENT_VERSION";
       fi
