@@ -99,13 +99,6 @@ export function LiveChatAgent({
       if (micState !== "off") stopMic();
       return;
     }
-    if (mode === "audio") {
-      if (micState === "off") {
-        void startMic();
-      }
-    } else {
-      if (micState !== "off") stopMic();
-    }
   }, [isConnected, mode, micState]);
 
 

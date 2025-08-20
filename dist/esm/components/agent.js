@@ -1,28 +1,28 @@
 import { j as S } from "../_virtual/jsx-runtime.js";
-import { useState as C, useEffect as v } from "react";
-import { d as l } from "../_virtual/index.js";
-import { useLiveChatContext as y } from "../context/LiveChatContext.js";
-import { usePersistedState as A } from "../hooks/usePersistedState.js";
-import { float32ToInt16PCM as T } from "../utils/audio.js";
+import { useState as C, useEffect as y } from "react";
+import { d as f } from "../_virtual/index.js";
+import { useLiveChatContext as A } from "../context/LiveChatContext.js";
+import { usePersistedState as T } from "../hooks/usePersistedState.js";
+import { float32ToInt16PCM as v } from "../utils/audio.js";
 function L({
-  children: d,
-  className: u,
-  defaultMode: m = "audio"
+  children: l,
+  className: d,
+  defaultMode: u = "audio"
 }) {
   const {
-    isConnected: i,
-    sendMessage: g,
-    audioEnd: f,
-    stopAllAudio: p
-  } = y(), [r, h] = A("live-chat-agent-mode", m), [o, t] = C("off"), n = l.useMicVAD({
-    onSpeechEnd: (e) => {
-      if (!(!i || r !== "audio"))
+    isConnected: r,
+    sendMessage: m,
+    audioEnd: a,
+    stopAllAudio: g
+  } = A(), [i, p] = T("live-chat-agent-mode", u), [e, t] = C("off"), n = f.useMicVAD({
+    onSpeechEnd: (o) => {
+      if (!(!r || i !== "audio"))
         try {
-          const s = T(e);
+          const s = v(o);
           if (!(s.buffer instanceof ArrayBuffer))
             throw new Error("Invalid PCM buffer");
-          const E = l.utils.arrayBufferToBase64(s.buffer);
-          g(null, E), f();
+          const E = f.utils.arrayBufferToBase64(s.buffer);
+          m(null, E), a();
         } catch (s) {
           console.error("[SPEECH]: error processing audio", s);
         } finally {
@@ -30,48 +30,47 @@ function L({
         }
     },
     onVADMisfire: () => {
-      console.log("[SPEECH]: misfire"), o !== "off" && t("idle");
+      console.log("[SPEECH]: misfire"), e !== "off" && t("idle");
     },
     onSpeechRealStart: () => {
-      console.log("[SPEECH]: real start"), p(), f(), o !== "off" && t("speaking");
+      console.log("[SPEECH]: real start"), g(), a(), e !== "off" && t("speaking");
     },
     startOnLoad: !1
-  }), c = async () => {
+  }), h = async () => {
     try {
       n.start(), t("idle");
-    } catch (e) {
-      console.error("Failed to start VAD/mic", e), t("off");
+    } catch (o) {
+      console.error("Failed to start VAD/mic", o), t("off");
     }
-  }, a = () => {
+  }, c = () => {
     try {
       n.pause();
-    } catch (e) {
-      console.error("Failed to stop VAD/mic", e);
+    } catch (o) {
+      console.error("Failed to stop VAD/mic", o);
     } finally {
       t("off");
     }
   };
-  v(() => {
-    if (!i) {
-      o !== "off" && a();
+  y(() => {
+    if (!r) {
+      e !== "off" && c();
       return;
     }
-    r === "audio" ? o === "off" && c() : o !== "off" && a();
-  }, [i, r, o]);
+  }, [r, i, e]);
   const M = {
     // UI state only
-    isConnected: i,
-    mode: r,
-    micState: o,
+    isConnected: r,
+    mode: i,
+    micState: e,
     // Actions
     handleToggleMode: () => {
-      h((e) => e === "audio" ? "text" : "audio");
+      p((o) => o === "audio" ? "text" : "audio");
     },
     handleToggleMic: () => {
-      i && r === "audio" && (o === "off" ? c() : a());
+      r && i === "audio" && (e === "off" ? h() : c());
     }
   };
-  return /* @__PURE__ */ S.jsx("div", { className: u, children: d(M) });
+  return /* @__PURE__ */ S.jsx("div", { className: d, children: l(M) });
 }
 export {
   L as LiveChatAgent
