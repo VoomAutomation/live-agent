@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
 import { useMicVAD, utils } from "@ricky0123/vad-react";
+import { useEffect, useState } from "react";
 import { useLiveChatContext } from "../context";
 import { usePersistedState } from "../hooks/usePersistedState";
+import type { ChatMode, MicState } from "../types";
 import { float32ToInt16PCM } from "../utils/audio";
 
-import type { MicState, ChatMode } from "../types";
 export interface LiveChatAgentRenderProps {
   // UI state only
   isConnected: boolean;
@@ -54,17 +54,17 @@ export function LiveChatAgent({
         sendMessage(null, base64);
         audioEnd();
       } catch (e) {
-        console.error("[SPEECH]: error processing audio", e);
+        console.error("[SPEECH]: Error processing audio", e);
       } finally {
         setMicState("idle");
       }
     },
     onVADMisfire: () => {
-      console.log("[SPEECH]: misfire");
+      console.log("[SPEECH]: VAD misfire detected");
       if (micState !== "off") setMicState("idle");
     },
     onSpeechRealStart: () => {
-      console.log("[SPEECH]: real start");
+      console.log("[SPEECH]: Real speech start detected");
       stopAllAudio();
       audioEnd();
       if (micState !== "off") setMicState("speaking");
@@ -75,42 +75,63 @@ export function LiveChatAgent({
   // Mic control functions
   const startMic = async () => {
     try {
+      console.log("[MIC]: Starting microphone...");
       vad.start();
       setMicState("idle");
+      console.log("[MIC]: Microphone started successfully");
     } catch (e) {
-      console.error("Failed to start VAD/mic", e);
+      console.error("[MIC]: Failed to start microphone", e);
       setMicState("off");
     }
   };
 
   const stopMic = () => {
     try {
+      console.log("[MIC]: Stopping microphone...");
       vad.pause();
-    } catch (e) {
-      console.error("Failed to stop VAD/mic", e);
-    } finally {
       setMicState("off");
+      console.log("[MIC]: Microphone stopped successfully");
+    } catch (e) {
+      console.error("[MIC]: Failed to stop microphone", e);
     }
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: ignore
   useEffect(() => {
-    if (!isConnected) {
-      if (micState !== "off") stopMic();
-      return;
+    if (!isConnected && micState !== "off") {
+      console.log("[EFFECT]: Disconnected - stopping mic");
+      stopMic();
     }
-  }, [isConnected, mode, micState]);
-
+    
+    if (mode !== "audio" && micState !== "off") {
+      console.log("[EFFECT]: Mode changed to text - stopping mic");
+      stopMic();
+    }
+  }, [isConnected, mode]);
 
   const handleToggleMode = () => {
     setMode((prev) => (prev === "audio" ? "text" : "audio"));
   };
 
   const handleToggleMic = () => {
-    const canToggleMic = isConnected && mode === "audio";
-    if (!canToggleMic) return;
+    console.log("[MIC]: Toggle initiated", {
+      currentState: micState,
+      isConnected,
+      mode,
+    });
+
+    if (!isConnected) {
+      console.warn("[MIC]: Cannot toggle - not connected to server");
+      return;
+    }
+
+    if (mode !== "audio") {
+      console.warn("[MIC]: Cannot toggle - not in audio mode");
+      return;
+    }
+
     if (micState === "off") {
-      void startMic();
+      startMic();
     } else {
       stopMic();
     }
@@ -127,9 +148,5 @@ export function LiveChatAgent({
     handleToggleMic,
   };
 
-  return (
-    <div className={className}>
-      {children(chatProps)}
-    </div>
-  );
+  return <div className={className}>{children(chatProps)}</div>;
 }

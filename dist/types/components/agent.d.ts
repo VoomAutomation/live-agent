@@ -1,4 +1,4 @@
-import { MicState, ChatMode } from '../types';
+import { ChatMode, MicState } from '../types';
 export interface LiveChatAgentRenderProps {
     isConnected: boolean;
     mode: ChatMode;
