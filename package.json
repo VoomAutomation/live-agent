@@ -1,12 +1,13 @@
 {
   "name": "live-agent",
   "private": true,
-  "version": "0.0.2-alpha.1",
+  "version": "0.0.2-alpha.2",
   "type": "module",
-  "main": "dist/live-agent.js",
-  "types": "dist/types/index.d.ts",
+  "main": "esm/index.js",
+  "types": "types/index.d.ts",
   "files": [
-    "dist"
+    "esm",
+    "types"
   ],
   "scripts": {
     "dev": "vite",
