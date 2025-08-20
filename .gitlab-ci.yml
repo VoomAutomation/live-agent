@@ -12,7 +12,7 @@ cache:
     - node_modules/
     - bun.lockb
 
-build_package:
+build:
   stage: build
   image: oven/bun:${BUN_VERSION}
   script:
@@ -24,21 +24,26 @@ build_package:
     paths:
       - dist/
     expire_in: 1 week
-  only:
-    - tags
 
-release_tag:
+push_dist:
   stage: release
   image: oven/bun:${BUN_VERSION}
+  before_script:
+    # Check if there's a version bump in package.json
+    - CURRENT_VERSION=$(cat package.json | grep -oP '"version":\s*"\K[^"]+')
+    - PREVIOUS_VERSION=$(git show HEAD~1:package.json | grep -oP '"version":\s*"\K[^"]+' || echo "none")
+    - echo "Current version: $CURRENT_VERSION"
+    - echo "Previous version: $PREVIOUS_VERSION"
+    - |
+      if [ "$CURRENT_VERSION" = "$PREVIOUS_VERSION" ]; then
+        echo "No version bump detected. Skipping dist push."
+        exit 0
+      fi
   script:
-    - apt-get update && apt-get install -y npm
-    - echo "//gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" > .npmrc
-    - bun install --frozen-lockfile
-    - bun run build
-    - cp package.json dist/
-    - cd dist
-    - npm publish --registry "https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/"
-  dependencies:
-    - build_package
+    - git config --global user.email "ci@gitlab.com"
+    - git config --global user.name "GitLab CI"
+    - git add -f dist
+    - git commit -m "Update dist folder [ci skip]"
+    - git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" HEAD:main
   only:
-    - tags
+    - main
