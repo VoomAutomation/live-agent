@@ -18,15 +18,15 @@ export default defineConfig({
     })
   ],
   build: {
+    sourcemap: true,
     copyPublicDir: false,
     lib: {
       entry: resolve(__dirname, "lib/index.ts"),
       name: "LiveAgent",
-      formats: ["es"],
       fileName: (format, entryName) => `${entryName}.${format}.js`,
     },
     rollupOptions: {
-      external: ["react", "react-dom"],
+      external: ["react", "react-dom", 'react/jsx-runtime'],
       output: [
         {
           format: "es",
