@@ -19,8 +19,6 @@ build:
   script:
     - bun install --frozen-lockfile
     - bun run build
-    - cp package.json dist/
-    - cp README.md dist/ || true
   artifacts:
     paths:
       - dist/
@@ -53,9 +51,12 @@ push_dist:
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
 
-    # Build a fresh repo from dist/ and push it as the release branch
+    # Build a fresh repo with dist/ as a folder at the root of the release branch
     - TMP_DIR="$(mktemp -d)"
-    - cp -a dist/. "$TMP_DIR/"
+    - mkdir -p "$TMP_DIR/dist"
+    - cp -a dist/. "$TMP_DIR/dist/"
+    - cp package.json "$TMP_DIR/"
+    - cp README.md "$TMP_DIR/" 2>/dev/null || true
     - cd "$TMP_DIR"
     - git init
     - git checkout -b "$RELEASE_BRANCH"
