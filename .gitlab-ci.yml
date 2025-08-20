@@ -27,7 +27,7 @@ build:
 
 push_dist:
   stage: release
-  image: alpine/git
+  # image: alpine/git
   before_script:
     - echo "Checking for version bump..."
     - CURRENT_VERSION=$(cat package.json | grep -oP '"version":\s*"\K[^"]+')
