@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Agent } from "live-agent";
+import { Agent } from "../lib";
 
 export function StyledLiveChatExample() {
   const [isExpanded, setExpanded] = useState(false);
@@ -175,8 +175,7 @@ export function StyledLiveChatExample() {
                           disabled={!selectedCharacter}
                           onClick={() =>
                             onConnect({
-                              persona: selectedCharacter.gender.toLowerCase(),
-                              dialect: selectedCharacter.dialect.toUpperCase(),
+                              persona: selectedCharacter.name,
                             })
                           }
                           className={`px-6 py-3 rounded-lg shadow w-full text-lg font-semibold transition ${selectedCharacter
