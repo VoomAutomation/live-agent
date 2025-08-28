@@ -150,7 +150,9 @@ export function useWebSocketManager(
 		const ws = webSocketRef.current;
 		if (ws?.readyState === WebSocket.OPEN) {
 			try {
-				ws.send(JSON.stringify({ audio_stream_end: true }));
+				ws.send(
+					JSON.stringify({ type: "content", data: { audio_stream_end: true } }),
+				);
 				audioManager.stopAllAudio();
 				return true;
 			} catch (error) {
