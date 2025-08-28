@@ -26,10 +26,16 @@ export type WebSocketMessage =
   | { type: "output_transcription-delta"; data: string };
 
 
-export type Persona = string;
+export type Persona = {
+		name: string;
+		dialect: string;
+		gender: string;
+		description: string;
+		image: string;
+	};
 
 export type ConnectOptions = Record<string, unknown> & {
-  persona: Persona
+  persona: Persona["name"]
 }
 
 type ToolCallActions = Extract<
@@ -47,9 +53,8 @@ type ToolCallActionMap = {
 };
 
 export interface LiveChatConfig {
-  wsUrl: string;
-  autoReconnect: boolean;
-  reconnectDelay: number;
+  baseUrl: string;
+  projectId: string;
   actionCallbacks?: {
     [K in keyof ToolCallActionMap]?: (
       data: ToolCallActionMap[K]

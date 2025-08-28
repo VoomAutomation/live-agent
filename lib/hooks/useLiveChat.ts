@@ -16,6 +16,10 @@ export function useLiveChat(config: LiveChatConfig) {
 	);
 
 	return {
+		// Configs
+		baseUrl: config.baseUrl,
+		projectId: config.projectId,
+
 		// State
 		messages: messageManager.messages,
 		isConnected: webSocketManager.isConnected,

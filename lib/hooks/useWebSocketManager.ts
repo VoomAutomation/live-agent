@@ -14,9 +14,12 @@ export function useWebSocketManager(
 ) {
 	const [isConnected, setIsConnected] = useState(false);
 	const webSocketRef = useRef<WebSocket | null>(null);
-	const reconnectTimeoutRef = useRef<NodeJS.Timeout>(undefined);
 
-	const { wsUrl, autoReconnect, reconnectDelay, actionCallbacks } = config;
+	const { baseUrl, projectId, actionCallbacks } = config;
+
+	const url = new URL(baseUrl);
+	const wsProtocol = url.protocol === "https:" ? "wss:" : "ws:";
+	const wsUrl = `${wsProtocol}//${url.host}/${projectId}`;
 
 	const handleMessage = useCallback(
 		(event: MessageEvent) => {
@@ -73,10 +76,6 @@ export function useWebSocketManager(
 				ws.onopen = () => {
 					console.log("WebSocket connected");
 					setIsConnected(true);
-					if (reconnectTimeoutRef.current) {
-						clearTimeout(reconnectTimeoutRef.current);
-						reconnectTimeoutRef.current = undefined;
-					}
 					ws.send(JSON.stringify({ type: "config", data: { ...options } }));
 				};
 
@@ -84,13 +83,6 @@ export function useWebSocketManager(
 					console.log("WebSocket disconnected:", event.code, event.reason);
 					setIsConnected(false);
 					audioManager.stopAllAudio();
-
-					if (autoReconnect && !event.wasClean) {
-						reconnectTimeoutRef.current = setTimeout(() => {
-							console.log("Attempting to reconnect...");
-							connect();
-						}, reconnectDelay);
-					}
 				};
 
 				ws.onerror = (error) => {
@@ -102,15 +94,10 @@ export function useWebSocketManager(
 				console.error("Failed to create WebSocket connection:", error);
 			}
 		},
-		[wsUrl, autoReconnect, reconnectDelay, audioManager, handleMessage],
+		[wsUrl, audioManager, handleMessage],
 	);
 
 	const disconnect = useCallback(() => {
-		if (reconnectTimeoutRef.current) {
-			clearTimeout(reconnectTimeoutRef.current);
-			reconnectTimeoutRef.current = undefined;
-		}
-
 		if (webSocketRef.current) {
 			webSocketRef.current.close(1000, "User initiated disconnect");
 			webSocketRef.current = null;

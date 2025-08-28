@@ -5,9 +5,8 @@ function App() {
 	return (
 		<Agent.Provider
 			config={{
-				autoReconnect: false,
-				reconnectDelay: 1000,
-				wsUrl: "ws://localhost:8000/flamant",
+				baseUrl: "http://localhost:8000",
+				projectId: "flamant",
 				actionCallbacks: {
 					"navigate-url": (data) => console.log(data),
 				},
