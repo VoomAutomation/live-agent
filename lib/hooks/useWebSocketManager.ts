@@ -31,12 +31,6 @@ export function useWebSocketManager(
 						console.log("Server acknowledged connection");
 						break;
 
-					case "interruption":
-						console.log("Server interruption:", msg.data);
-						audioManager.stopAllAudio();
-						messageManager.markLastMessageInterrupted();
-						break;
-
 					case "input_transcription-delta":
 						messageManager.appendToLastMessage(msg.data, "user");
 						break;
@@ -46,7 +40,7 @@ export function useWebSocketManager(
 						messageManager.appendToLastMessage(msg.data, "assistant");
 						break;
 
-					case "tool_call_response": {
+					case "action": {
 						actionCallbacks?.[msg.data.action]?.(msg.data.action_data);
 						break;
 					}

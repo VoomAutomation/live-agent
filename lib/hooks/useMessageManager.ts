@@ -41,19 +41,6 @@ export function useMessageManager() {
 		[],
 	);
 
-	const markLastMessageInterrupted = useCallback(() => {
-		setMessages((prev) => {
-			const last = prev.at(-1);
-			if (last?.role === "assistant" && last.isStreaming) {
-				return [
-					...prev.slice(0, -1),
-					{ ...last, interrupted: true, isStreaming: false },
-				];
-			}
-			return prev;
-		});
-	}, []);
-
 	const clearMessages = useCallback(() => {
 		setMessages([]);
 	}, []);
@@ -64,7 +51,6 @@ export function useMessageManager() {
 		addMessage,
 		updateLastMessage,
 		appendToLastMessage,
-		markLastMessageInterrupted,
 		clearMessages,
 	};
 }

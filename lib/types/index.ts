@@ -13,13 +13,12 @@ export interface Message {
 }
 
 export type AgentAction = {
-  action: "navigate-url";
+  action: string;
   action_data: unknown
 }
 export type WebSocketMessage =
   | { type: "connected" }
-  | { type: "tool_call_response"; data: AgentAction; }
-  | { type: "interruption"; data: string }
+  | { type: "action"; data: AgentAction; }
   | { type: "text-delta"; data: string }
   | { type: "audio-delta"; data: string }
   | { type: "input_transcription-delta"; data: string }
@@ -40,7 +39,7 @@ export type ConnectOptions = Record<string, unknown> & {
 
 type ToolCallActions = Extract<
   WebSocketMessage,
-  { type: "tool_call_response" }
+  { type: "action" }
 >["data"]["action"];
 
 type ToolCallActionMap = {
