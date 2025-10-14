@@ -17,6 +17,12 @@ export default defineConfig({
       tsconfigPath: "./tsconfig-build.json",
     })
   ],
+  resolve: {
+    alias: {
+      "@": resolve(__dirname, "./src"),
+      "@lib": resolve(__dirname, "./lib"),
+    },
+  },
   build: {
     sourcemap: true,
     copyPublicDir: false,

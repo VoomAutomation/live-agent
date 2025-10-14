@@ -1,3 +1,9 @@
+export type * from "../components/agent"
+export type * from "../components/connect"
+export type * from "../components/header"
+export type * from "../components/input"
+export type * from "../components/messages"
+
 export type ExtractRenderProps<T> = NonNullable<T> extends (props: infer P) => any
   ? P
   : never;
@@ -26,12 +32,13 @@ export type WebSocketMessage =
 
 
 export type Persona = {
-		name: string;
-		dialect: string;
-		gender: string;
-		description: string;
-		image: string;
-	};
+  name: string;
+  dialect: string;
+  language_code: string;
+  gender: string;
+  description: string;
+  image: string;
+};
 
 export type ConnectOptions = Record<string, unknown> & {
   persona: Persona["name"]
