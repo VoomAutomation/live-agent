@@ -1,13 +1,13 @@
-import { Agent } from "@lib";
+import { Agent } from "@live-agent";
 import { useEffect, useMemo, useState } from "react";
-import { AgentTrigger } from "./Trigger";
-import { DraggablePanel } from "./DraggablePanel";
-import { CloseAgentBtn } from "./CloseAgentBtn";
-import type { Persona } from "@lib/types";
-import { AgentHeader } from "./Header";
-import { AgentConnectBtn } from "./ConnectBtn";
-import { AgentMessages } from "./Messages";
-import { AgentInput } from "./Input";
+import { AgentTrigger } from "@/components/Agent/Trigger";
+import { DraggablePanel } from "@/components/Agent/DraggablePanel";
+import { CloseAgentBtn } from "@/components/Agent/CloseAgentBtn";
+import type { Persona } from "@live-agent/types";
+import { AgentHeader } from "@/components/Agent/Header";
+import { AgentConnectBtn } from "@/components/Agent/ConnectBtn";
+import { AgentMessages } from "@/components/Agent/Messages";
+import { AgentInput } from "@/components/Agent/Input";
 
 
 export function AgentExample() {

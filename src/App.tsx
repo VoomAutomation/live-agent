@@ -1,5 +1,5 @@
-import { Agent } from "../lib";
-import { AgentExample } from "./components/Agent";
+import { Agent } from "@live-agent";
+import { AgentExample } from "@/components/AgentExample"
 
 function App() {
   return (

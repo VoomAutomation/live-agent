@@ -1,4 +1,4 @@
-import { Agent } from "@lib";
+import { Agent } from "@live-agent";
 import { useCallback, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 

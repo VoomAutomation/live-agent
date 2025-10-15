@@ -1,5 +1,5 @@
-import { Agent } from "@lib";
-import type { Persona } from "@lib/types";
+import { Agent } from "@live-agent";
+import type { Persona } from "@live-agent/types";
 import { PhoneOff, Volume2, VolumeX } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

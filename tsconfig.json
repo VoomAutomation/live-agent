@@ -8,8 +8,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@lib": ["./lib/index.ts"],
-      "@lib/*": ["./lib/*"]
+      "@live-agent": ["./lib/index.ts"],
+      "@live-agent/*": ["./lib/*"]
     }
   }
 }

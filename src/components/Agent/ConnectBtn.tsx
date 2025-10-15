@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { Agent } from "@lib";
-import type { Persona, ChatConnectRenderProps } from "@lib/types";
+import { Agent } from "@live-agent";
+import type { Persona, ChatConnectRenderProps } from "@live-agent/types";
 import { LANGUAGES, type Language } from "./utils";
 import { Button } from "@/components/ui/button";
 
