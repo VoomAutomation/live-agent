@@ -1,5 +1,6 @@
 import { Agent } from "@live-agent";
-import { AgentExample } from "@/components/AgentExample"
+import { AvatarExample } from "./components/AvatarExample";
+// import { AgentExample } from "@/components/AgentExample"
 
 function App() {
   return (
@@ -14,8 +15,8 @@ function App() {
         },
       }}
     >
-      <div className="absolute bottom-4 right-4">
-        <AgentExample />
+      <div className="h-screen w-screen">
+        <AvatarExample />
       </div>
     </Agent.Provider>
   );
