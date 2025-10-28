@@ -15,7 +15,7 @@ function App() {
         },
       }}
     >
-      <div className="h-screen w-screen">
+      <div className="absolute w-96 h-[600px] border-2 rounded-md bottom-4 right-4">
         <AvatarExample />
       </div>
     </Agent.Provider>

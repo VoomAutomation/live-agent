@@ -40,6 +40,14 @@ export function useWebSocketManager(
 						messageManager.appendToLastMessage(msg.data, "assistant");
 						break;
 
+          case "viseme-delta":
+            window.dispatchEvent(new CustomEvent("agent:viseme", { detail: msg.data }));
+            break;
+
+          case "end-turn":
+            messageManager.endTurn();
+            break;
+
 					case "action": {
 						actionCallbacks?.[msg.data.action]?.(msg.data.action_data);
 						break;

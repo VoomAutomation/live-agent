@@ -41,6 +41,18 @@ export function useMessageManager() {
 		[],
 	);
 
+	const endTurn = useCallback(() => {
+		setMessages((prev) => {
+			const last = prev.at(-1);
+			if (!last || last.role !== "assistant") return prev;
+
+			return [
+				...prev.slice(0, -1),
+				{ ...last, isStreaming: false, interrupted: false },
+			];
+		});
+	}, []);
+
 	const clearMessages = useCallback(() => {
 		setMessages([]);
 	}, []);
@@ -51,6 +63,7 @@ export function useMessageManager() {
 		addMessage,
 		updateLastMessage,
 		appendToLastMessage,
+		endTurn,
 		clearMessages,
 	};
 }

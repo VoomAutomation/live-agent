@@ -13,7 +13,6 @@ import { Agent } from '@live-agent';
 
 interface AvatarProps {
   modelUrl: string;
-  targetInfluences?: Map<string, number>;
 }
 
 const LERP_SPEED = 0.2;
@@ -21,10 +20,11 @@ const LERP_SPEED = 0.2;
 
 export function AvatarModel({
   modelUrl,
-  targetInfluences,
-}: AvatarProps): JSX.Element {
+}: AvatarProps) {
   const { scene, animations } = useGLTF(modelUrl);
   const { ref: group, actions } = useAnimations(animations);
+
+  const targetInfluences = useRef<Map<string, number>>(new Map());
 
   // Compute centering offset once per scene (optionally per axis)
   const centeringOffset = useCenterModel(scene, { axis: 'all' });
@@ -55,9 +55,16 @@ export function AvatarModel({
       const ce = e as CustomEvent<{ animation: string }>;
       setAnimation(ce.detail.animation);
     };
+    const onViseme = (e: Event) => {
+      targetInfluences.current.clear()
+      targetInfluences.current.set(`viseme_${e.detail}`, 1)
+    }
     window.addEventListener('agent:avatar:animation', onAnimation as EventListener);
-    return () =>
-      window.removeEventListener('agent:avatar:animation', onAnimation as EventListener);
+    window.addEventListener('agent:viseme', onViseme as EventListener);
+    return () => {
+      window.removeEventListener('agent:avatar:animation', onAnimation as EventListener)
+      window.removeEventListener('agent:viseme', onViseme as EventListener)
+    }
   }, []);
 
   useEffect(() => {
@@ -83,7 +90,7 @@ export function AvatarModel({
     // Frame-rate–independent smoothing factor
     const alpha = 1 - Math.pow(1 - LERP_SPEED, delta * 60);
 
-    const external = targetInfluences;
+    const external = targetInfluences.current;
     const internal = internalInfluencesRef.current;
 
     // Iterate only over keys existing in the model
@@ -109,8 +116,8 @@ export function AvatarModel({
     <group
       ref={group}
       rotation={[
-        MathUtils.degToRad(10),
-        MathUtils.degToRad(20),
+        MathUtils.degToRad(0),
+        MathUtils.degToRad(0),
         MathUtils.degToRad(0),
       ]}
     >
@@ -146,30 +153,39 @@ function FadingMessage({
 export default function ChatBubbles() {
   return (
     <>
-      <Agent.Messages className="size-fit absolute left-0 top-0 z-50 p-4">
+      <Agent.Messages className="size-fit max-w-[150px] absolute left-0 top-0 z-50 p-4">
         {({ messages }) => {
           const lastAssistant = messages
             .filter((m) => m.role === "assistant")
             .pop();
-          return lastAssistant ? (
-            <FadingMessage key={lastAssistant.id} durationMs={5000}>
-              <div className="rounded-2xl bg-blue-600 text-white px-4 py-2 shadow-lg max-w-[60ch]">
-                AGENT: {lastAssistant.content}
-              </div>
+
+          if (!lastAssistant) return null;
+
+          const bubble = (
+            <div className="rounded-2xl bg-blue-600 text-white px-4 py-2 shadow-lg max-w-[60ch]">
+              {lastAssistant.content}
+            </div>
+          );
+
+          return lastAssistant.isStreaming === false ? (
+            <FadingMessage key={lastAssistant.id} durationMs={2000}>
+              {bubble}
             </FadingMessage>
-          ) : null;
+          ) : (
+            <div key={lastAssistant.id}>{bubble}</div>
+          );
         }}
       </Agent.Messages>
 
-      <Agent.Messages className="size-fit absolute right-0 top-0 z-50 p-4">
+      <Agent.Messages className="size-fit max-w-[150px] absolute right-0 top-0 z-50 p-4">
         {({ messages }) => {
           const lastUser = messages
             .filter((m) => m.role !== "assistant")
             .pop();
           return lastUser ? (
-            <FadingMessage key={lastUser.id} durationMs={5000}>
+            <FadingMessage key={lastUser.id} durationMs={2000}>
               <div className="rounded-2xl bg-gray-200 text-gray-900 px-4 py-2 shadow-lg max-w-[60ch]">
-                {lastUser.role.toUpperCase()}: {lastUser.content}
+                {lastUser.content}
               </div>
             </FadingMessage>
           ) : null;
@@ -180,7 +196,7 @@ export default function ChatBubbles() {
 }
 export function Avatar() {
   const camera = {
-    position: [0, 0, 10],
+    position: [0, 0, 8],
     fov: 15,
     near: 0.1,
     far: 1000.0,

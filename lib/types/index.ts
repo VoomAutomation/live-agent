@@ -28,7 +28,9 @@ export type WebSocketMessage =
   | { type: "text-delta"; data: string }
   | { type: "audio-delta"; data: string }
   | { type: "input_transcription-delta"; data: string }
-  | { type: "output_transcription-delta"; data: string };
+  | { type: "output_transcription-delta"; data: string }
+  | { type: "viseme-delta"; data: string }
+  | { type: "end-turn"; data: null };
 
 
 export type Persona = {
@@ -82,6 +84,7 @@ export interface MessageManagerMethods {
   appendToLastMessage: (content: string, role?: Message["role"]) => void;
   markLastMessageInterrupted: () => void;
   clearMessages: () => void;
+  endTurn: () => void;
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 }
 
