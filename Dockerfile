@@ -1,21 +1,17 @@
+FROM oven/bun:latest AS builder
+
+WORKDIR /app
+COPY package.json bun.lockb* ./
+RUN bun install  # Install all deps here
+COPY . .
+RUN bun run build
+
 FROM oven/bun:latest
 
 WORKDIR /app
-
-# Copy package files
+COPY --from=builder /app/dist ./dist
 COPY package.json bun.lockb* ./
+RUN bun install --production  # Only prod deps in final image
 
-# Install dependencies
-RUN bun install --production
-
-# Copy source code
-COPY . .
-
-# Build Vite app
-RUN bun run build
-
-# Expose port for preview/serving
 EXPOSE 3000
-
-# Serve the built app
 CMD ["bun", "run", "preview"]
