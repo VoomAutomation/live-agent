@@ -56,6 +56,7 @@ export function AvatarModel({
       setAnimation(ce.detail.animation);
     };
     const onViseme = (e: CustomEvent<string>) => {
+      // this is intentional to allow more control on the applied morphs
       targetInfluences.current.clear()
       targetInfluences.current.set(`viseme_${e.detail}`, 1)
     }
@@ -94,6 +95,7 @@ export function AvatarModel({
     const internal = internalInfluencesRef.current;
 
     // Iterate only over keys existing in the model
+    // We are setting all the morph targets to 0 except the active ones.
     for (const [key, targets] of bindingsRef.current) {
       const targetValueRaw =
         (external && external.get(key)) ?? internal.get(key) ?? 0;
