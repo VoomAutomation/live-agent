@@ -23,7 +23,9 @@
 	],
 	"scripts": {
 		"dev": "vite",
-		"build": "vite build",
+		"build": "vite build --mode lib",
+		"build:site": "vite build",
+    "build:all": "npm run build && npm run build:site",
 		"lint": "eslint .",
 		"preview": "vite preview",
 		"prepublishOnly": "npm run build"
@@ -55,6 +57,7 @@
 		"@radix-ui/react-avatar": "^1.1.10",
 		"@radix-ui/react-separator": "^1.1.7",
 		"@radix-ui/react-slot": "^1.2.3",
+		"@react-three/drei": "^10.7.6",
 		"@react-three/fiber": "^9.4.0",
 		"@ricky0123/vad-react": "^0.0.30",
 		"@types/three": "^0.180.0",
