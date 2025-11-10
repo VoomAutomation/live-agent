@@ -24,39 +24,58 @@ export function AgentMessages() {
   }, [scrollToBottom]);
 
   return (
-    <Agent.Messages className="h-full space-y-4 overflow-y-auto p-4">
+    <Agent.Messages className="h-full overflow-hidden">
       {({ messages }) => {
         const visible = messages.filter(
           (m) => typeof m.content === "string" && m.content.trim()
         );
 
         return (
-          <div ref={listRef} className="space-y-4">
-            {visible.map((m) => (
-              <div
-                key={m.id}
-                className={`chat ${m.role === "user" ? "chat-end" : "chat-start"}`}
-              >
-                <Avatar className="w-8 h-8">
-                  <AvatarFallback 
-                    className={`text-xs font-semibold ${
-                      m.role === "user" 
-                        ? "bg-accent text-accent-foreground" 
-                        : "bg-primary text-primary-foreground"
-                    }`}
+          <div
+            ref={listRef}
+            className="h-full overflow-y-auto p-4"
+          >
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+              {visible.map((m) => {
+                const isUser = m.role === "user";
+                return (
+                  <div
+                    key={m.id}
+                    className={`flex items-end gap-3 ${isUser ? "justify-end" : "justify-start"
+                      }`}
                   >
-                    {m.role === "user" ? "U" : "VM"}
-                  </AvatarFallback>
-                </Avatar>
-                <div
-                  className={`chat-bubble ${m.role === "user" ? "chat-bubble-accent" : "chat-bubble-primary"
-                    } max-w-xs break-words`}
-                >
-                  {m.content}
-                </div>
-              </div>
-            ))}
-            <div ref={bottomRef} />
+                    {!isUser && (
+                      <div className="flex-shrink-0">
+                        <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+                          VM
+                        </div>
+                      </div>
+                    )}
+
+                    <div
+                      className={[
+                        "rounded-2xl px-3 py-2 text-sm leading-relaxed",
+                        "max-w-[80%] break-words whitespace-pre-wrap",
+                        isUser
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-primary/10 text-foreground"
+                      ].join(" ")}
+                    >
+                      {m.content}
+                    </div>
+
+                    {isUser && (
+                      <div className="flex-shrink-0">
+                        <div className="grid h-8 w-8 place-items-center rounded-full bg-accent text-accent-foreground text-xs font-semibold">
+                          U
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <div ref={bottomRef} className="h-1" />
+            </div>
           </div>
         );
       }}

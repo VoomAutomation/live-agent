@@ -3,9 +3,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useGLTF, useAnimations } from '@react-three/drei';
-import { MathUtils } from 'three';
-import { Canvas, useFrame, type CameraProps } from '@react-three/fiber';
+import { useGLTF, useAnimations, PerspectiveCamera, OrbitControls, CameraControls } from '@react-three/drei';
+import { MathUtils, } from 'three';
+import { Canvas, useFrame, useThree, type CameraProps } from '@react-three/fiber';
 import { useBlink } from './Avatar/hooks/useBlink';
 import { useCenterModel } from './Avatar/hooks/useCenterModel';
 import { useMorphBindings } from './Avatar/hooks/useMorphBindings';
@@ -128,10 +128,20 @@ export function AvatarModel({
   );
 }
 
+function CameraController() {
+  const { camera } = useThree();
+  
+  useEffect(() => {
+    camera.lookAt(0, 0.65, 0);  // Look at point (x, y, z)
+  }, [camera]);
+  
+  return null;
+}
+
 export function Avatar() {
   const camera = {
-    position: [0, 0, 8],
-    fov: 15,
+    position: [0, 0, 5],
+    fov: 6,
     near: 0.1,
     far: 1000.0,
   } satisfies CameraProps;
@@ -153,12 +163,11 @@ export function Avatar() {
   return (
     <div className="size-full relative">
       <Canvas camera={camera} shadows>
+        <CameraController />
         <ambientLight {...ambientLightControls} />
         <directionalLight {...directionalLightControls} />
-        {/* Omit targetInfluences to avoid creating a new Map() each render */}
-        <AvatarModel modelUrl="/avatar-snow.glb" />
+        <AvatarModel modelUrl="/avatar-real.glb" />
       </Canvas>
-      <ChatBubbles />
     </div>
   );
 }

@@ -23,31 +23,43 @@ export function AvatarExample() {
   }, []);
 
   return (
-    <Agent className="card flex size-full min-h-0 flex-col overflow-hidden" defaultMode="audio">
+    <Agent
+      className="card flex h-full min-h-0 w-full flex-col overflow-hidden"
+      defaultMode="audio"
+    >
       {({ isConnected, mode, micState, handleToggleMode, handleToggleMic }) => (
-        <div className="flex size-full min-h-0 flex-col">
-          {/* Header: fixed height, doesn’t shrink */}
-          <div className="card-header flex flex-shrink-0 select-none items-center justify-between border-b border-base-200 bg-base-100 p-4">
+        <div className="flex h-full min-h-0 flex-col">
+          {/* Optional top/hero area for Avatar with fixed height */}
+          <div className="shrink-0">
+            <div className="h-[200px] overflow-hidden">
+              <Avatar />
+            </div>
+          </div>
+
+          {/* Header: fixed height, no shrink */}
+          <div className="card-header bg-white flex shrink-0 select-none items-center justify-between border-b border-base-200 bg-base-100 p-4">
             <AgentHeader selectedPersona={selectedPersona} />
             <CloseAgentBtn />
           </div>
 
-          {/* Body wrapper: takes remaining space */}
-          <div className="flex-1 min-h-0">
+          {/* Content: fills remaining space, allow children to shrink */}
+          <div className="flex-1 min-h-0 bg-white">
             {!isConnected ? (
-              <AgentConnectBtn
-                selectedPersona={selectedPersona}
-                setSelectedPersona={setSelectedPersona}
-              />
+              // Center connect UI; no extra scroll container needed
+              <div className="flex h-full items-center justify-center p-4">
+                <AgentConnectBtn
+                  selectedPersona={selectedPersona}
+                  setSelectedPersona={setSelectedPersona}
+                />
+              </div>
             ) : (
-              // Inner layout: column with scrollable middle
-              <div className="flex size-full min-h-0 flex-col">
-                {/* This is the “body” that should take the rest of the space */}
+              // Chat column: one scroll area for messages
+              <div className="flex h-full min-h-0 flex-col">
                 <div className="flex-1 min-h-0 overflow-auto">
-                  <Avatar />
+                  <AgentMessages />
                 </div>
 
-                {/* Footer/input: fixed, doesn’t shrink */}
+                {/* Footer/input: fixed, no shrink */}
                 <div className="shrink-0">
                   <AgentInput
                     mode={mode}
