@@ -57,7 +57,7 @@ export default defineConfig(({ command, mode }) => {
       resolve: {
         alias: {
           "@": resolve(__dirname, "./src"),
-          "@live-agent": resolve(__dirname, "./dist/esm"),
+          "@live-agent": command === 'serve' ? resolve(__dirname, "./lib") : resolve(__dirname, "./dist/esm"),
         },
       },
       define: {
