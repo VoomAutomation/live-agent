@@ -64,10 +64,29 @@ export interface LiveChatConfig {
   baseUrl: string;
   projectId: string;
   actionCallbacks?: {
-    [K in keyof ToolCallActionMap]?: (
-      data: ToolCallActionMap[K]
-    ) => void;
+    [K in keyof ToolCallActionMap]?: {
+      action: (
+        data: ToolCallActionMap[K]
+      ) => void;
+      description: string
+      data_type: string
+    }
   };
+  tablesId: {
+    units: string;
+    personas: string;
+    features: string;
+    additional_info: string;
+    landmarks: string;
+    masterplans: string;
+    buildings: string;
+    floors: string;
+    units_informations: string;
+    units_tours: string;
+    masterplans_views: string;
+    masterplans_tours: string;
+    buildings_views: string;
+  }
 }
 
 export interface AudioManagerState {

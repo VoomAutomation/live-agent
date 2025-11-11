@@ -49,7 +49,7 @@ export function useWebSocketManager(
             break;
 
 					case "action": {
-						actionCallbacks?.[msg.data.action]?.(msg.data.action_data);
+						actionCallbacks?.[msg.data.action]?.action?.(msg.data.action_data);
 						break;
 					}
 
@@ -78,7 +78,38 @@ export function useWebSocketManager(
 				ws.onopen = () => {
 					console.log("WebSocket connected");
 					setIsConnected(true);
-					ws.send(JSON.stringify({ type: "config", data: { ...options } }));
+          console.log(
+            {
+            type: "config", data: {
+              ...options,
+              tablesId: config.tablesId,
+              actionCallbacks: Object.fromEntries(
+                Object.entries(config.actionCallbacks ?? {}).map(([actionName, action]) => [
+                  actionName,
+                  {
+                    description: action!.description,
+                    data_type: action!.data_type
+                  }
+                ])
+              )
+            }
+          }
+          )
+          ws.send(JSON.stringify({
+            type: "config", data: {
+              ...options,
+              tablesId: config.tablesId,
+              actionCallbacks: Object.fromEntries(
+                Object.entries(config.actionCallbacks ?? {}).map(([actionName, action]) => [
+                  actionName,
+                  {
+                    description: action!.description,
+                    data_type: action!.data_type
+                  }
+                ])
+              )
+            }
+          }));
 				};
 
 				ws.onclose = (event) => {
@@ -96,7 +127,7 @@ export function useWebSocketManager(
 				console.error("Failed to create WebSocket connection:", error);
 			}
 		},
-		[wsUrl, audioManager, handleMessage],
+		[wsUrl, audioManager, handleMessage, config.tablesId, config.actionCallbacks],
 	);
 
 	const disconnect = useCallback(() => {

@@ -132,7 +132,7 @@ function CameraController() {
   const { camera } = useThree();
   
   useEffect(() => {
-    camera.lookAt(0, 0.65, 0);  // Look at point (x, y, z)
+    camera.lookAt(0, 0.85, 0);  // Look at point (x, y, z)
   }, [camera]);
   
   return null;
@@ -141,7 +141,7 @@ function CameraController() {
 export function Avatar() {
   const camera = {
     position: [0, 0, 5],
-    fov: 6,
+    fov: 4,
     near: 0.1,
     far: 1000.0,
   } satisfies CameraProps;
