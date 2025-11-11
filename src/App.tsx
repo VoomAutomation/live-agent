@@ -1,7 +1,7 @@
 import { Agent } from "@live-agent";
 import { AvatarExample } from "./components/AvatarExample";
-import { useEffect } from "react";
-import { AvatarChat } from "./components/Example";
+// import { useEffect } from "react";
+// import { AvatarChat } from "./components/Example";
 // import { AgentExample } from "@/components/AgentExample"
 
 
@@ -47,8 +47,8 @@ function App() {
         }}
       >
         <div className="absolute w-96 h-[600px] overflow-hidden rounded-md bottom-4 right-4">
-          <AvatarChat />
-          {/* <AvatarExample /> */}
+          {/* <AvatarChat /> */}
+          <AvatarExample />
         </div>
       </Agent.Provider>
     </div>

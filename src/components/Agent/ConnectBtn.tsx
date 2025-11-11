@@ -17,7 +17,18 @@ export function AgentConnectBtn({ selectedPersona, setSelectedPersona }: AgentCo
   );
 }
 
-function Connect({ onConnect, personas, isLoading, isError, selectedPersona, setSelectedPersona }: ChatConnectRenderProps & AgentConnectBtnProps) {
+function Connect({ onConnect, selectedPersona, setSelectedPersona }: ChatConnectRenderProps & AgentConnectBtnProps) {
+  return <Button
+    type="button"
+    onClick={() => {
+      onConnect({ persona: "fahd" });
+    }}
+    className="w-full gap-2 lg:text-lg"
+    size="lg"
+    data-no-drag
+  >
+    Connect with fahd
+  </Button>;
   const [selectedLanguage, setSelectedLanguage] = useState<Language | null>(null);
 
   useEffect(() => {
@@ -132,7 +143,7 @@ function Connect({ onConnect, personas, isLoading, isError, selectedPersona, set
             disabled={!selectedPersona}
             onClick={() => {
               if (!selectedPersona) return;
-              onConnect({ persona: selectedPersona.name });
+              onConnect({ persona: "fahd" });
             }}
             className="w-full gap-2 lg:text-lg"
             size="lg"
